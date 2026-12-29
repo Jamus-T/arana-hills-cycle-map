@@ -77,7 +77,7 @@ aside>p{margin-top:8px}
 <p><b>Trails.</b> Some council trail records do not say whether bikes are allowed. Those say so when tapped.</p>
 <p><b>What may be missing.</b> New paths, footpaths nobody has mapped yet, and bush walking tracks with no record of whether bikes are allowed.</p>
 <p><b>Riding on footpaths.</b> <a href="https://www.qld.gov.au/transport/safety/rules/wheeled-devices/bicycle">Queensland allows it</a> unless a sign says otherwise. <a href="https://www.qld.gov.au/transport/safety/rules/wheeled-devices/e-bike-speed-limits">E-bikes must stay at or under 12 km/h</a> on footpaths. Signs on the ground always beat this map.</p>
-<p id="loc" hidden><b>Your location.</b> The blue dot is worked out by your browser and stays on your device. This page does not send or save it.</p>
+<p id="loc" hidden><b>Your location.</b> The map follows the blue dot until you zoom or move it. Tap the location button to go back. The dot is worked out by your browser and stays on your device. This page does not send or save it.</p>
 </details>
 </aside>
 <main><div id="map" role="region" aria-label="Map of cycling paths"></div>
@@ -214,6 +214,16 @@ async function start() {
   // claude.ai shows pages in a frame that never allows location, so the button only appears on a normal website.
   if (window.top === window.self && window.isSecureContext && navigator.geolocation) {
     const me = window.cycleLocate = new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true, timeout:15000}, trackUserLocation:true, showAccuracyCircle:true, fitBoundsOptions:{maxZoom:16}});
+    // MapLibre 5.24 keeps following through a zoom and after a lost signal, so the next GPS update pulls the view back.
+    // Replace its private handler (before addControl binds it) so any move the user makes ends following. The dot stays live.
+    const letGo = {ACTIVE_LOCK:['BACKGROUND', 'active', 'background'], ACTIVE_ERROR:['BACKGROUND_ERROR', 'active-error', 'background-error']};
+    me._onMoveStart = e => {
+      const to = letGo[me._watchState];
+      if (!to || e.geolocateSource || e[0] instanceof ResizeObserverEntry) return;
+      me._watchState = to[0];
+      me._geolocateButton.classList.remove('maplibregl-ctrl-geolocate-' + to[1]);
+      me._geolocateButton.classList.add('maplibregl-ctrl-geolocate-' + to[2]);
+    };
     map.addControl(me, 'top-right');
     const blocked = 'Location is turned off for this site. Allow it in your browser settings, then reload the page.';
     me._container?.addEventListener('click', e => { if (me._container.querySelector('button:disabled')) say(blocked); });
