@@ -1,0 +1,5 @@
+[
+{"type":"Feature","properties":{"c":"foot","s":"bcc","m":25,"n":"Nudgee Beach Reserve","d":"Path in a park"},"geometry":{"type":"LineString","coordinates":[[153.10102,-27.34379],[153.10112,-27.34384],[153.10118,-27.34376],[153.10115,-27.34375]]}},
+{"type":"Feature","properties":{"c":"foot","s":"bcc","m":222,"n":"Nudgee Beach Reserve","d":"Path in a park"},"geometry":{"type":"LineString","coordinates":[[153.1011,-27.34355],[153.10135,-27.3437],[153.10212,-27.34411],[153.10218,-27.3442],[153.10225,-27.34425],[153.10271,-27.34453],[153.10271,-27.34458],[153.10271,-27.34462],[153.10278,-27.34461],[153.10287,-27.34466]]}},
+{"type":"Feature","properties":{"c":"foot","s":"osm","m":32,"d":"Footpath","f":"concrete"},"geometry":{"type":"LineString","coordinates":[[153.10069,-27.34349],[153.10065,-27.34355],[153.10058,-27.34352],[153.10062,-27.34346],[153.10069,-27.34349]]}}
+]

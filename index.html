@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arana Hills cycle map</title>
+<meta name="claude:search" content="An interactive street map of mapped cycling paths from Arana Hills south and east across Brisbane, Queensland. The key separates bike-only paths, separated paths, shared paths, bicycle lanes, on-road bike routes, trails and footpaths, and each type can be switched on or off. Tap a line for its name, width, surface and source. Looks like a printed street directory; also a bikeway map or bike route planner background.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.24.0/maplibre-gl.css">
+<style>
+:root{--paper:#fff;--land:#f7f6f0;--ink:#14212b;--soft:#51606b;--rule:#d5dade;--sea:#bfdfec;--act:#0b5cad}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--paper);color:var(--ink);font:16px/1.4 Overpass,"Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:348px minmax(0,1fr);overflow:hidden}
+main{position:relative;background:var(--land)}
+#map{position:absolute;inset:0}
+aside{overflow-y:auto;padding:20px 18px 28px;border-right:1px solid var(--rule)}
+h1{font-size:27px;line-height:1.05;font-weight:800;margin:0 0 6px}
+aside>p{margin:0 0 14px;color:var(--soft);font-size:15px}
+h2{font-size:17px;font-weight:800;margin:14px 0 0;padding-top:9px;border-top:3px solid var(--ink)}
+.k{display:grid;grid-template-columns:20px 50px minmax(0,1fr);gap:0 10px;align-items:center;min-height:44px;padding:5px 0;border-bottom:1px solid var(--rule);cursor:pointer}
+.k input{width:20px;height:20px;margin:0;accent-color:var(--ink)}
+.k b{display:block;font-weight:600}
+.k small{display:block;font-size:13.5px;line-height:1.35;color:var(--soft)}
+.k svg{display:block;width:50px;height:14px}
+.k:has(input:not(:checked)) svg{opacity:.3}
+.go{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
+button,select{font:600 15px/1 Overpass,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:6px;min-height:44px;padding:0 12px;cursor:pointer}
+select{font-size:16px;flex:1 1 130px}
+button:hover{background:#eef2f4}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+details{margin-top:20px;border-top:3px solid var(--ink);padding-top:10px;font-size:15px}
+summary{font-weight:800;font-size:17px;min-height:34px;cursor:pointer}
+details p,details li{margin:0 0 9px}
+details ul{padding-left:18px;margin:0}
+a{color:var(--act)}
+#load{position:absolute;inset:auto 0 0 0;background:#fff;padding:12px 16px;font-weight:600;border-top:1px solid var(--rule);z-index:2}
+#load i{display:block;height:5px;width:0;background:var(--act);margin-top:8px}
+#hint{position:absolute;left:12px;top:12px;z-index:1;background:#fff;border:1.5px solid var(--ink);border-radius:6px;padding:7px 11px;font-size:14px;font-weight:600;max-width:calc(100% - 76px)}
+[hidden]{display:none!important}
+.maplibregl-popup-content{font:15px/1.4 Overpass,"Segoe UI",system-ui,sans-serif;padding:14px 34px 12px 14px;border-radius:6px;box-shadow:0 2px 14px #0004}
+.maplibregl-ctrl-group button{width:42px;height:42px;min-height:0;padding:0;border:0;border-radius:0}
+.maplibregl-ctrl-geolocate:disabled{pointer-events:none}
+.maplibregl-ctrl-group button+button{border-top:1px solid var(--rule)}
+.maplibregl-popup-close-button{width:36px;height:36px;font-size:22px;border:0;min-height:0;padding:0}
+.pop h3{margin:0 0 3px;font-size:17px;line-height:1.2}
+.pop p{margin:0 0 5px}.pop .t{font-weight:600;display:flex;gap:8px;align-items:center}.pop .t svg{width:34px;height:12px;flex:none}
+.pop .q{color:var(--soft);font-size:13.5px}
+#keybtn{display:none}
+@media(max-width:679px){
+body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+main{grid-row:1}aside{grid-row:2;border-right:0;border-top:1px solid var(--rule);max-height:62vh;padding:10px 16px 18px}
+h1{font-size:24px;margin:0}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#keybtn{display:block;flex:none}
+body.shut aside>:not(.top){display:none}
+body.shut aside{padding-bottom:10px}
+aside>p{margin-top:8px}
+}
+</style>
+</head>
+<body>
+<aside aria-label="Map key">
+<div class="top"><h1>Arana Hills cycle map</h1><button id="keybtn" aria-expanded="true">Hide key</button></div>
+<p>Places to ride, from Arana Hills south and east across Brisbane. Tick a type to show it. Tap a line for details.</p>
+<div class="go"><button id="home">Arana Hills</button><button id="all">Whole area</button><select id="sub" aria-label="Go to a suburb"><option value="">Go to suburb</option></select></div>
+<h2>Off the road</h2><div id="off"></div>
+<h2>On the road</h2><div id="on"></div>
+<details id="about"><summary>Where this comes from</summary>
+<p>Data downloaded 29 December 2026 and merged into one set of types. Council records come first. OpenStreetMap fills the gaps.</p>
+<ul>
+<li><a href="https://data.brisbane.qld.gov.au/explore/dataset/bikeway-sections">Brisbane City Council: Bikeway sections</a> and <a href="https://data.brisbane.qld.gov.au/explore/dataset/tracks-and-trails">Tracks and Trails</a>, CC BY 4.0</li>
+<li><a href="https://datahub.moretonbay.qld.gov.au/">City of Moreton Bay: Council Assets</a> (pathways, trails, cycleways), CC BY 4.0</li>
+<li>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL. Also the streets, parks and creeks behind the paths.</li>
+</ul>
+<p><b>Where sources disagree.</b> Some Moreton Bay paths are recorded as pedestrians only but mapped for bikes in OpenStreetMap. Those 2 m or wider are shown as shared. Narrower ones are shown as footpaths. A few paths listed as bikes only are shared with walkers in OpenStreetMap. Tap a line and it will tell you if the sources disagree.</p>
+<p><b>Trails.</b> Some council trail records do not say whether bikes are allowed. Those say so when tapped.</p>
+<p><b>What may be missing.</b> New paths, footpaths nobody has mapped yet, and bush walking tracks with no record of whether bikes are allowed.</p>
+<p><b>Riding on footpaths.</b> <a href="https://www.qld.gov.au/transport/safety/rules/wheeled-devices/bicycle">Queensland allows it</a> unless a sign says otherwise. <a href="https://www.qld.gov.au/transport/safety/rules/wheeled-devices/e-bike-speed-limits">E-bikes must stay at or under 12 km/h</a> on footpaths. Signs on the ground always beat this map.</p>
+<p id="loc" hidden><b>Your location.</b> The blue dot is worked out by your browser and stays on your device. This page does not send or save it.</p>
+</details>
+</aside>
+<main><div id="map" role="region" aria-label="Map of cycling paths"></div>
+<div id="hint" role="status" hidden></div>
+<div id="load" role="status"><span>Loading map</span><i></i></div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.24.0/maplibre-gl.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+// c: class code in the data; dash is in line-widths; w: width at zoom 15
+const TYPES = [
+  {c:'bike', g:'off', name:'Bike-only path', about:'Listed as bikes only', col:'#d6127e', w:6},
+  {c:'sep', g:'off', name:'Separated path', about:'Bikes and walkers split', col:'#4a1f9e', w:6, stripe:1},
+  {c:'shared', g:'off', name:'Shared path', about:'Walkers and bikes mix', col:'#00784c', w:4.5},
+  {c:'trail', g:'off', name:'Trail', about:'Bush or mountain bike track', col:'#7a4312', w:2.4, dash:[2,1.3]},
+  {c:'foot', g:'off', name:'Footpath', about:'OK to ride unless a sign says no', col:'#66747d', w:1.8, min:13.6},
+  {c:'nobike', g:'off', name:'No riding', about:'No bikes, or get off and walk', col:'#1c1c1c', w:2.2, dash:[1,1.6], min:13, off:1},
+  {c:'lane', g:'on', name:'Bicycle lane', about:'Marked lane just for bikes', col:'#2583f2', w:4},
+  {c:'route', g:'on', name:'Bike route, no lane', about:'Ride with the traffic', col:'#ef9500', w:3.6, dash:[2.2,1.2]},
+];
+const by = Object.fromEntries(TYPES.map(t => [t.c, t]));
+const SRC = {bcc:'Brisbane City Council', mb:'City of Moreton Bay', osm:'OpenStreetMap'};
+const swatch = t => `<svg viewBox="0 0 50 14" aria-hidden="true"><path d="M1 7H49" stroke="${t.col}" stroke-width="${t.w}" ${t.dash ? `stroke-dasharray="${t.dash.map(d => d * t.w)}"` : ''}/>${t.stripe ? '<path d="M1 7H49" stroke="#fff" stroke-width="1.8"/>' : ''}</svg>`;
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem('cyc-layers') || '{}'); } catch {}
+const on = Object.fromEntries(TYPES.map(t => [t.c, saved[t.c] ?? !t.off]));
+for (const g of ['off', 'on']) $(g).innerHTML = TYPES.filter(t => t.g === g).map(t =>
+  `<label class="k"><input type="checkbox" id="t-${t.c}" ${on[t.c] ? 'checked' : ''}>${swatch(t)}<span><b>${t.name}</b><small>${t.about}</small></span></label>`).join('');
+
+const HOME = {center:[152.9550, -27.3946], zoom:14}, ALL = [[152.854, -27.575], [153.157, -27.304]];
+// Side streets and footpaths come in grid squares, loaded once you are zoomed in. Same grid as scripts/common.py.
+const GRID = {lon:152.85, lat:-27.30, dx:.05, dy:.045}, DETAIL = 12.7;
+const SIZES = {'basemap.json':3590000, 'network.json':3190000};
+const got = {};
+async function load(name) {
+  const r = await fetch(name);
+  if (!r.ok) throw new Error(name + ' ' + r.status);
+  const rd = r.body.getReader(), parts = [];
+  for (;;) {
+    const {done, value} = await rd.read();
+    if (done) break;
+    parts.push(value); got[name] = (got[name] || 0) + value.length;
+    const all = Object.values(SIZES).reduce((a, b) => a + b), sum = Object.values(got).reduce((a, b) => a + b, 0);
+    document.querySelector('#load i').style.width = Math.min(100, 100 * sum / all) + '%';
+  }
+  return {type:'FeatureCollection', features:JSON.parse(await new Blob(parts).text())};
+}
+const w = k => ['interpolate', ['exponential', 1.5], ['zoom'], 10, k * .3, 13, k * .62, 15, k, 18, k * 2.4];
+const FONT = ['Overpass'];
+const label = (size, col, extra) => ({layout:{'text-field':['get', 'n'], 'text-font':FONT, 'text-size':size, ...extra}, paint:{'text-color':col, 'text-halo-color':'#fff', 'text-halo-width':1.6}});
+
+async function start() {
+  const [base, net, area] = await Promise.all([load('basemap.json'), load('network.json'), fetch('area.json').then(r => r.json()),
+    Promise.race([document.fonts.load('600 24px Overpass'), new Promise(r => setTimeout(r, 2500))])]);
+  const outside = {type:'Feature', properties:{}, geometry:{type:'Polygon', coordinates:[[[152, -28.2], [154, -28.2], [154, -26.8], [152, -26.8], [152, -28.2]], area.ring]}};
+  const kind = (...k) => ['match', ['get', 'k'], k, true, false];
+  const road = (id, k, col, width, min) => ({id, type:'line', source:k[0] === 'd' ? 'streets' : 'base', filter:kind(...k), minzoom:min, layout:{'line-cap':'round', 'line-join':'round'}, paint:{'line-color':col, 'line-width':w(width)}});
+  const lines = src => TYPES.filter(t => (src === 'foot') === ['foot', 'nobike'].includes(t.c)).reverse().sort((a, b) => a.w - b.w).flatMap(t => {
+    const f = ['==', ['get', 'c'], t.c], vis = {visibility:on[t.c] ? 'visible' : 'none', 'line-join':'round', 'line-cap':t.dash ? 'butt' : 'round'}, m = t.min ? {minzoom:t.min} : {};
+    return [
+      ...(src === 'foot' ? [] : [{id:t.c + '-case', type:'line', source:src, filter:f, ...m, layout:{...vis, 'line-cap':'round'}, paint:{'line-color':'#fff', 'line-width':w(t.w + 2.6), 'line-opacity':.9}}]),
+      {id:t.c, type:'line', source:src, filter:f, ...m, layout:vis, paint:{'line-color':t.col, 'line-width':w(t.w), ...(t.dash ? {'line-dasharray':t.dash} : {})}},
+      ...(t.stripe ? [{id:t.c + '-stripe', type:'line', source:src, filter:f, layout:vis, paint:{'line-color':'#fff', 'line-width':w(1.8)}}] : []),
+    ];
+  });
+  const empty = {type:'FeatureCollection', features:[]};
+  const map = window.cycleMap = new maplibregl.Map({
+    container:'map', ...HOME, minZoom:9, maxZoom:19, maxBounds:[[152.62, -27.74], [153.40, -27.13]], dragRotate:false, pitchWithRotate:false, attributionControl:false,
+    localIdeographFontFamily:'Overpass, "Segoe UI", sans-serif',
+    style:{version:8, sources:{base:{type:'geojson', data:base, tolerance:.4}, net:{type:'geojson', data:net, tolerance:.2}, foot:{type:'geojson', data:empty, tolerance:.3}, streets:{type:'geojson', data:empty, tolerance:.4}, out:{type:'geojson', data:outside}},
+      layers:[
+        {id:'land', type:'background', paint:{'background-color':'#f7f6f0'}},
+        {id:'park', type:'fill', source:'base', filter:kind('park'), paint:{'fill-color':'#dcebcf'}},
+        {id:'water', type:'fill', source:'base', filter:kind('water'), paint:{'fill-color':'#bfdfec'}},
+        {id:'creek', type:'line', source:'base', filter:kind('creek'), paint:{'line-color':'#a5d0e2', 'line-width':w(2)}},
+        road('minor-e', ['d'], '#dbdbd3', 6.5, DETAIL), road('tert-e', ['c'], '#cfcfc6', 9, 10.5), road('main-e', ['b'], '#c2c2b8', 11), road('mway-e', ['a'], '#a9a99f', 12.5),
+        road('minor', ['d'], '#fff', 5, DETAIL), road('tert', ['c'], '#fff', 7, 10.5), road('main', ['b'], '#fbf3d9', 8.6), road('mway', ['a'], '#f1dfae', 10),
+        {id:'rail', type:'line', source:'base', filter:kind('rail'), paint:{'line-color':'#8c8f92', 'line-width':w(1.4), 'line-dasharray':[5, 2]}},
+        ...lines('foot'), ...lines('net'),
+        {id:'mask', type:'fill', source:'out', paint:{'fill-color':'#fff', 'fill-opacity':.72}},
+        {id:'edge', type:'line', source:'out', paint:{'line-color':'#14212b', 'line-width':1.5, 'line-dasharray':[4, 3]}},
+        {id:'l-minor', type:'symbol', source:'streets', minzoom:15, filter:['has', 'n'], ...label(12, '#5a646b', {'symbol-placement':'line', 'symbol-spacing':320})},
+        {id:'l-main', type:'symbol', source:'base', minzoom:12.6, filter:['all', kind('a', 'b', 'c'), ['has', 'n']], ...label(13, '#38434b', {'symbol-placement':'line', 'symbol-spacing':420})},
+        {id:'l-path', type:'symbol', source:'net', minzoom:13, filter:['all', ['has', 'n'], ['match', ['get', 'c'], ['bike', 'sep', 'shared', 'trail'], true, false], ['>', ['get', 'm'], 250]], ...label(12.5, '#0a4f36', {'symbol-placement':'line', 'symbol-spacing':380, 'text-offset':[0, 1]})},
+        {id:'l-park', type:'symbol', source:'base', minzoom:14, filter:['all', kind('park'), ['has', 'n'], ['>', ['get', 'a'], 4]], ...label(12, '#4b6b33', {'text-max-width':8})},
+        {id:'l-stn', type:'symbol', source:'base', minzoom:12.5, filter:kind('stn'), ...label(12.5, '#14212b', {'text-field':['concat', ['get', 'n'], ' station'], 'text-max-width':9})},
+        {id:'l-town', type:'symbol', source:'base', maxzoom:15.5, filter:kind('town'), ...label(['interpolate', ['linear'], ['zoom'], 10, 11, 14, 19], '#14212b', {'text-max-width':7, 'text-padding':4})},
+      ]},
+  });
+  map.touchZoomRotate.disableRotation();
+  map.addControl(new maplibregl.NavigationControl({showCompass:false}), 'top-right');
+  map.addControl(new maplibregl.ScaleControl({unit:'metric'}), 'bottom-right');
+  map.on('error', e => console.error('map', e.error?.message));
+
+  const towns = base.features.filter(f => f.properties.k === 'town').sort((a, b) => a.properties.n.localeCompare(b.properties.n));
+  for (const t of towns) $('sub').add(new Option(t.properties.n, t.geometry.coordinates.join()));
+  $('sub').onchange = e => { if (e.target.value) map.flyTo({center:e.target.value.split(',').map(Number), zoom:14}); };
+  $('home').onclick = () => { $('sub').value = ''; map.flyTo(HOME); };
+  $('all').onclick = () => { $('sub').value = ''; map.fitBounds(ALL, {padding:10}); };
+
+  let pending = 0, failed = false, notice = '', timer;
+  const hint = () => {
+    const text = notice || (pending ? 'Loading streets and footpaths' : failed ? 'Some streets did not load. Move the map to try again.' : on.foot && map.getZoom() < by.foot.min ? 'Zoom in to see footpaths' : '');
+    $('hint').textContent = text; $('hint').hidden = !text;
+  };
+  const say = text => { notice = text; hint(); clearTimeout(timer); timer = setTimeout(() => { notice = ''; hint(); }, 7000); };
+
+  const asked = new Set();
+  async function square(key) {
+    asked.add(key); pending++; hint();
+    try {
+      const n = (area.cells.indexOf(key) + 1) * 1e5;
+      const res = await fetch(`cells/${key}.json`);
+      if (!res.ok) throw new Error(`${key} ${res.status}`);
+      const rows = (await res.json()).map((x, i) => ({...x, id:n + i}));
+      map.getSource('streets').updateData({add:rows.filter(x => x.properties.k)});
+      map.getSource('foot').updateData({add:rows.filter(x => x.properties.c)});
+    } catch (e) { console.error(e); asked.delete(key); failed = true; }
+    pending--; hint();
+  }
+  function detail() {
+    if (map.getZoom() >= DETAIL - .2) {
+      failed = false;
+      const b = map.getBounds(), pad = .006;
+      for (const key of area.cells) {
+        const [i, j] = key.split(/(?<=\d)-/).map(Number), x = GRID.lon + i * GRID.dx, y = GRID.lat - j * GRID.dy;
+        if (!asked.has(key) && x < b.getEast() + pad && x + GRID.dx > b.getWest() - pad && y > b.getSouth() - pad && y - GRID.dy < b.getNorth() + pad) square(key);
+      }
+    }
+    hint();
+  }
+  map.on('moveend', detail);
+
+  // claude.ai shows pages in a frame that never allows location, so the button only appears on a normal website.
+  if (window.top === window.self && window.isSecureContext && navigator.geolocation) {
+    const me = window.cycleLocate = new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true, timeout:15000}, trackUserLocation:true, showAccuracyCircle:true, fitBoundsOptions:{maxZoom:16}});
+    map.addControl(me, 'top-right');
+    const blocked = 'Location is turned off for this site. Allow it in your browser settings, then reload the page.';
+    me._container?.addEventListener('click', e => { if (me._container.querySelector('button:disabled')) say(blocked); });
+    me.on('error', e => say(e.code === 1 ? blocked : 'Could not find your location. Try again with a clear view of the sky.'));
+    me.on('outofmaxbounds', () => say('You are outside the mapped area.'));
+    $('loc').hidden = false;
+  }
+  const show = t => { for (const id of [t.c, t.c + '-case', t.c + '-stripe']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on[t.c] ? 'visible' : 'none'); };
+  for (const t of TYPES) $('t-' + t.c).onchange = e => {
+    on[t.c] = e.target.checked; show(t); hint();
+    try { localStorage.setItem('cyc-layers', JSON.stringify(on)); } catch {}
+  };
+
+  const el = (tag, text, cls) => { const x = document.createElement(tag); x.textContent = text; if (cls) x.className = cls; return x; };
+  const ids = TYPES.map(t => t.c);
+  const hit = (p, r) => map.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], {layers:ids.filter(i => map.getLayer(i))});
+  map.on('mousemove', e => { map.getCanvas().style.cursor = hit(e.point, 4).length ? 'pointer' : ''; });
+  map.on('click', e => {
+    const f = hit(e.point, 3)[0] || hit(e.point, 11)[0];
+    if (!f) return;
+    const p = f.properties, t = by[p.c], box = el('div', '', 'pop');
+    box.append(el('h3', p.n || t.name));
+    const kindRow = el('p', '', 't'); kindRow.innerHTML = swatch(t); kindRow.append(el('span', t.name)); box.append(kindRow);
+    if (p.d && p.d !== t.name) box.append(el('p', p.d));
+    const facts = [p.w && `${p.w} m wide`, p.f].filter(Boolean).join(', ');
+    if (facts) box.append(el('p', facts[0].toUpperCase() + facts.slice(1)));
+    if (p.x) box.append(el('p', p.x));
+    box.append(el('p', 'Source: ' + SRC[p.s], 'q'));
+    new maplibregl.Popup({maxWidth:'290px'}).setLngLat(e.lngLat).setDOMContent(box).addTo(map);
+  });
+  map.once('load', () => { $('load').hidden = true; detail(); });
+}
+const small = matchMedia('(max-width:679px)');
+const key = open => { document.body.classList.toggle('shut', !open); $('keybtn').textContent = open ? 'Hide key' : 'Show key'; $('keybtn').setAttribute('aria-expanded', open); };
+$('keybtn').onclick = () => key(document.body.classList.contains('shut'));
+if (small.matches) key(false);
+start().catch(e => { console.error(e); document.querySelector('#load span').textContent = 'The map data did not load. Check your connection and reload the page.'; });
+}
+</script>
+</body>
+</html>

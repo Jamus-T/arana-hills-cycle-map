@@ -1,0 +1,77 @@
+{
+ "km": {
+  "shared": {
+   "total": 602.1,
+   "bcc": 389.8,
+   "mb": 88.3,
+   "osm": 124.0
+  },
+  "lane": {
+   "total": 367.0,
+   "bcc": 275.3,
+   "mb": 15.9,
+   "osm": 75.8
+  },
+  "foot": {
+   "total": 3861.4,
+   "bcc": 160.2,
+   "mb": 237.0,
+   "osm": 3464.2
+  },
+  "bike": {
+   "total": 44.7,
+   "bcc": 36.3,
+   "mb": 2.0,
+   "osm": 6.4
+  },
+  "sep": {
+   "total": 16.2,
+   "bcc": 15.1,
+   "osm": 1.1
+  },
+  "route": {
+   "total": 169.4,
+   "bcc": 65.8,
+   "mb": 13.2,
+   "osm": 90.3
+  },
+  "trail": {
+   "total": 444.4,
+   "osm": 293.3,
+   "bcc": 110.7,
+   "mb": 40.3
+  },
+  "nobike": {
+   "total": 138.7,
+   "osm": 138.7
+  }
+ },
+ "report": {
+  "bcc_bikeways_no_geometry_count": 2,
+  "bcc_foot_added_km": 144.1,
+  "bcc_foot_in_km": 225.5,
+  "bcc_trail_added_km": 110.8,
+  "bcc_trail_in_km": 202.6,
+  "bike_only_but_osm_shared_km": 8.9,
+  "mb_kept_foot_km": 46.6,
+  "mb_trail_added_km": 40.3,
+  "mb_trail_in_km": 54.3,
+  "mb_upgraded_km": 43.0,
+  "osm_bike_added_km": 6.4,
+  "osm_bike_in_km": 41.8,
+  "osm_foot_added_km": 3465.5,
+  "osm_foot_in_km": 3874.2,
+  "osm_lane_added_km": 75.8,
+  "osm_lane_in_km": 270.3,
+  "osm_nobike_added_km": 138.8,
+  "osm_nobike_in_km": 148.9,
+  "osm_route_added_km": 90.4,
+  "osm_route_in_km": 106.3,
+  "osm_sep_added_km": 1.1,
+  "osm_sep_in_km": 20.3,
+  "osm_shared_added_km": 124.1,
+  "osm_shared_in_km": 641.2,
+  "osm_trail_added_km": 293.3,
+  "osm_trail_in_km": 296.1
+ }
+}
