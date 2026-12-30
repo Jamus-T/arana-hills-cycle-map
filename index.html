@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Arana Hills cycle map</title>
-<meta name="claude:search" content="An interactive street map of mapped cycling paths from Arana Hills south and east across Brisbane, Queensland. The key separates bike-only paths, separated paths, shared paths, bicycle lanes, on-road bike routes, trails, wide footpaths and footpaths, and each type can be switched on or off. Tap a line for its name, width, surface and source. Looks like a printed street directory; also a bikeway map or bike route planner background.">
+<meta name="claude:search" content="An interactive street map of mapped cycling paths from Arana Hills south and east across Brisbane, Queensland. The key separates bike-only paths, separated paths, shared paths, bicycle lanes, on-road bike routes, trails and footpaths, and each type can be switched on or off. Tap a line for its name, width, surface and source. Looks like a printed street directory; also a bikeway map or bike route planner background.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.24.0/maplibre-gl.css">
@@ -73,7 +73,7 @@ aside>p{margin-top:8px}
 <li><a href="https://datahub.moretonbay.qld.gov.au/">City of Moreton Bay: Council Assets</a> (pathways, trails, cycleways), CC BY 4.0</li>
 <li>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL. Also the streets, parks and creeks behind the paths.</li>
 </ul>
-<p><b>Where sources disagree.</b> Moreton Bay council lists some paths as pedestrians only that OpenStreetMap maps for bikes. The map goes with the council. Those 2 m or wider are shown as wide footpaths, and narrower ones as footpaths. A few paths listed as bikes only are shared with walkers in OpenStreetMap. Tap a line and it will tell you if the sources disagree.</p>
+<p><b>Where sources disagree.</b> Some Moreton Bay paths are recorded as pedestrians only but mapped for bikes in OpenStreetMap. Those 2 m or wider are shown as shared. Narrower ones are shown as footpaths. A few paths listed as bikes only are shared with walkers in OpenStreetMap. Tap a line and it will tell you if the sources disagree.</p>
 <p><b>Trails.</b> Some council trail records do not say whether bikes are allowed. Those say so when tapped.</p>
 <p><b>What may be missing.</b> New paths, footpaths nobody has mapped yet, and bush walking tracks with no record of whether bikes are allowed.</p>
 <p><b>Riding on footpaths.</b> <a href="https://www.qld.gov.au/transport/safety/rules/wheeled-devices/bicycle">Queensland allows it</a> unless a sign says otherwise. <a href="https://www.qld.gov.au/transport/safety/rules/wheeled-devices/e-bike-speed-limits">E-bikes must stay at or under 12 km/h</a> on footpaths. Signs on the ground always beat this map.</p>
@@ -93,7 +93,6 @@ const TYPES = [
   {c:'sep', g:'off', name:'Separated path', about:'Bikes and walkers split', col:'#4a1f9e', w:6, stripe:1},
   {c:'shared', g:'off', name:'Shared path', about:'Walkers and bikes mix', col:'#00784c', w:4.5},
   {c:'trail', g:'off', name:'Trail', about:'Bush or mountain bike track', col:'#7a4312', w:2.4, dash:[2,1.3]},
-  {c:'walk', g:'off', name:'Wide footpath', about:'Council says walkers only, other maps show bikes', col:'#a45cc4', w:4},
   {c:'foot', g:'off', name:'Footpath', about:'OK to ride unless a sign says no', col:'#66747d', w:1.8, min:13.6},
   {c:'nobike', g:'off', name:'No riding', about:'No bikes, or get off and walk', col:'#1c1c1c', w:2.2, dash:[1,1.6], min:13, off:1},
   {c:'lane', g:'on', name:'Bicycle lane', about:'Marked lane just for bikes', col:'#2583f2', w:4},

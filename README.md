@@ -1,6 +1,6 @@
 # Arana Hills cycle map
 
-An interactive map of places to ride, from Arana Hills south and east across Brisbane, Queensland. It separates bike-only paths, separated paths, shared paths, bicycle lanes, on-road routes, trails, wide footpaths and footpaths.
+An interactive map of places to ride, from Arana Hills south and east across Brisbane, Queensland. It separates bike-only paths, separated paths, shared paths, bicycle lanes, on-road routes, trails and footpaths.
 
 ## Data
 
